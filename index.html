@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PartVault — Global Auto Parts Sourcing</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080808;--surface:#111;--surface2:#1A1A1A;--surface3:#242424;--border:rgba(255,255,255,0.07);--gold:#C9A84C;--gold-dim:#8B7030;--gold-glow:rgba(201,168,76,0.12);--text:#E4E4E4;--muted:#5A5A5A;--danger:#E05252;--green:#52C07A;--blue:#4C8EC9;--ff-d:'Bebas Neue',sans-serif;--ff-b:'Outfit',sans-serif;--ff-m:'DM Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-b);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;background:none;font-family:var(--ff-b)}
+input,select{font-family:var(--ff-b);outline:none}
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:1000;background:rgba(8,8,8,0.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px}
+.logo{font-family:var(--ff-d);font-size:26px;letter-spacing:3px}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:12px;font-weight:500;letter-spacing:1px;color:var(--muted);text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.currency-toggle{display:flex;background:var(--surface2);border-radius:6px;border:1px solid var(--border);overflow:hidden}
+.currency-toggle button{padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);transition:all .2s}
+.currency-toggle button.active{background:var(--gold);color:#000}
+.cart-btn{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;transition:all .2s}
+.cart-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cart-count{background:var(--gold);color:#000;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:60px 24px}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,black,transparent)}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:var(--gold-glow);filter:blur(120px);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-family:var(--ff-m);font-size:11px;color:var(--muted);margin-bottom:32px;letter-spacing:1px}
+.hero-badge span{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.hero h1{font-family:var(--ff-d);font-size:clamp(56px,10vw,130px);line-height:.9;letter-spacing:4px;margin-bottom:24px;position:relative}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 40px;line-height:1.7}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--gold);color:#000;font-weight:700;font-size:14px;padding:14px 32px;border-radius:8px;letter-spacing:.5px;transition:all .2s;text-transform:uppercase}
+.btn-primary:hover{background:#D4B45A;transform:translateY(-1px)}
+.btn-outline{border:1px solid var(--border);color:var(--text);font-weight:600;font-size:14px;padding:14px 32px;border-radius:8px;letter-spacing:.5px;transition:all .2s;text-transform:uppercase}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.ticker{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);overflow:hidden;height:44px;display:flex;align-items:center}
+.ticker-inner{display:flex;gap:0;white-space:nowrap;animation:ticker 30s linear infinite}
+.ticker-item{padding:0 40px;font-family:var(--ff-m);font-size:12px;color:var(--muted);letter-spacing:1px;border-right:1px solid var(--border)}
+.ticker-item .dot{color:var(--gold);margin-right:8px}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.search-section{padding:60px 24px 0;max-width:1280px;margin:0 auto}
+.search-label{font-family:var(--ff-m);font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:12px;text-transform:uppercase}
+.search-box{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--gold)}
+.search-select{background:var(--surface2);border-right:1px solid var(--border);color:var(--text);padding:0 20px;font-size:14px;cursor:pointer;min-width:160px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235A5A5A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 12px) center;padding-right:36px}
+.search-input{flex:1;background:transparent;color:var(--text);padding:18px 20px;font-size:16px;border:none}
+.search-input::placeholder{color:var(--muted)}
+.search-btn{background:var(--gold);color:#000;font-weight:700;font-size:13px;padding:0 28px;letter-spacing:.5px;text-transform:uppercase;transition:background .2s;white-space:nowrap}
+.search-btn:hover{background:#D4B45A}
+.search-filters{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.filter-pill{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;font-weight:500}
+.filter-pill:hover,.filter-pill.active{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+.section{padding:80px 0}
+.section-label{font-family:var(--ff-m);font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;text-transform:uppercase}
+.section-title{font-family:var(--ff-d);font-size:clamp(36px,5vw,64px);letter-spacing:2px;line-height:1;margin-bottom:16px}
+.section-sub{color:var(--muted);font-size:15px;max-width:480px}
+.steps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;position:relative}
+.steps-grid::before{content:'';position:absolute;top:36px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--gold-dim),var(--border),transparent)}
+.step{text-align:center;padding:0 16px}
+.step-num{width:72px;height:72px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:var(--ff-d);font-size:28px;color:var(--gold);position:relative;z-index:1;transition:all .3s}
+.step:hover .step-num{background:var(--gold-glow);border-color:var(--gold)}
+.step-title{font-weight:700;font-size:14px;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.parts-section{padding:80px 0}
+.tier-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;margin-bottom:40px}
+.tier-tab{padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s;cursor:pointer;letter-spacing:.3px}
+.tier-tab.active{background:var(--gold);color:#000}
+.tier-tab:not(.active):hover{color:var(--text)}
+.parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.part-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+.part-card::before{content:'';position:absolute;inset:0;background:var(--gold-glow);opacity:0;transition:opacity .3s}
+.part-card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.part-card:hover::before{opacity:1}
+.part-card-inner{position:relative;z-index:1}
+.part-category{font-family:var(--ff-m);font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:12px;text-transform:uppercase}
+.part-name{font-weight:700;font-size:17px;margin-bottom:8px}
+.part-compat{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.part-footer{display:flex;align-items:center;justify-content:space-between}
+.part-price{font-family:var(--ff-m);font-size:15px;color:var(--text)}
+.part-price sub{font-size:11px;color:var(--muted)}
+.part-tier{font-size:10px;letter-spacing:1px;font-family:var(--ff-m);padding:4px 10px;border-radius:4px;text-transform:uppercase}
+.tier-standard{background:rgba(82,192,122,.1);color:var(--green);border:1px solid rgba(82,192,122,.2)}
+.tier-luxury{background:rgba(76,142,201,.1);color:var(--blue);border:1px solid rgba(76,142,201,.2)}
+.tier-exotic{background:var(--gold-glow);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+.add-btn{margin-top:16px;width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:12px;border-radius:8px;transition:all .2s;letter-spacing:.3px}
+.add-btn:hover{background:var(--gold);border-color:var(--gold);color:#000}
+.makes-section{padding:60px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
+.makes-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px;scrollbar-width:none}
+.makes-scroll::-webkit-scrollbar{display:none}
+.make-pill{flex-shrink:0;background:var(--bg);border:1px solid var(--border);border-radius:100px;padding:10px 24px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.make-pill.exotic{border-color:var(--gold-dim);color:var(--gold-dim)}
+.make-pill:hover,.make-pill.active{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+.payment-section{padding:80px 0}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.payment-options{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.payment-option{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .2s}
+.payment-option:hover,.payment-option.selected{border-color:var(--gold);background:var(--gold-glow)}
+.payment-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.payment-info strong{display:block;font-size:15px;margin-bottom:4px}
+.payment-info span{font-size:12px;color:var(--muted)}
+.payment-note{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;font-size:13px;color:var(--muted);margin-top:16px;line-height:1.6}
+.payment-note strong{color:var(--text)}
+.order-section{padding:80px 0;background:var(--surface);border-top:1px solid var(--border)}
+.order-form{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:40px;max-width:640px;margin:40px auto 0}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-family:var(--ff-m)}
+.form-input{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:14px 16px;font-size:14px;transition:border-color .2s}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:var(--muted)}
+.form-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:14px 16px;font-size:14px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235A5A5A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 16px) center}
+.shipping-est{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;gap:16px}
+.shipping-est .label{font-size:11px;color:var(--muted);margin-bottom:4px;font-family:var(--ff-m)}
+.shipping-est .val{font-family:var(--ff-m);font-size:13px;color:var(--text);font-weight:500}
+.order-total{border-top:1px solid var(--border);padding-top:20px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.order-total .total-label{font-size:14px;color:var(--muted)}
+.order-total .total-val{font-family:var(--ff-d);font-size:32px;color:var(--gold);letter-spacing:1px}
+.btn-order{width:100%;background:var(--gold);color:#000;font-weight:700;font-size:15px;padding:18px;border-radius:10px;letter-spacing:.5px;text-transform:uppercase;transition:all .2s;margin-bottom:12px}
+.btn-order:hover{background:#D4B45A;transform:translateY(-1px)}
+.btn-whatsapp{width:100%;background:#25D366;color:#fff;font-weight:700;font-size:14px;padding:14px;border-radius:10px;letter-spacing:.3px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-whatsapp:hover{background:#1EBE57}
+.secure-note{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.secure-note span{color:var(--green);margin-right:4px}
+.trust-bar{padding:48px 0;border-top:1px solid var(--border)}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.trust-item{text-align:center}
+.trust-icon{font-size:28px;margin-bottom:12px}
+.trust-val{font-family:var(--ff-d);font-size:40px;color:var(--gold);letter-spacing:2px;margin-bottom:4px}
+.trust-desc{font-size:12px;color:var(--muted);letter-spacing:.3px}
+footer{background:var(--surface);border-top:1px solid var(--border);padding:48px 0 24px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-col h4{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:var(--muted);margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center}
+.footer-bottom p{font-size:12px;color:var(--muted)}
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2000;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px)}
+.cart-overlay.open{opacity:1;pointer-events:all}
+.cart-drawer{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100vw;background:var(--surface);border-left:1px solid var(--border);z-index:2001;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.cart-drawer.open{transform:translateX(0)}
+.cart-header{padding:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cart-header h3{font-family:var(--ff-d);font-size:24px;letter-spacing:1px}
+.cart-close{color:var(--muted);font-size:22px;line-height:1;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--surface2);transition:all .2s}
+.cart-close:hover{background:var(--surface3);color:var(--text)}
+.cart-items{flex:1;overflow-y:auto;padding:20px}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.cart-empty .icon{font-size:48px;margin-bottom:16px;opacity:.3}
+.cart-item{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}
+.cart-item-info{flex:1}
+.cart-item-name{font-weight:600;font-size:14px;margin-bottom:4px}
+.cart-item-sub{font-size:12px;color:var(--muted)}
+.cart-item-price{font-family:var(--ff-m);font-size:14px;color:var(--gold)}
+.cart-remove{color:var(--muted);font-size:16px;transition:color .2s;padding:4px}
+.cart-remove:hover{color:var(--danger)}
+.cart-footer{padding:20px 24px;border-top:1px solid var(--border)}
+.cart-subtotal{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.cart-subtotal .val{font-family:var(--ff-m);font-weight:600}
+.cart-shipping{display:flex;justify-content:space-between;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.cart-shipping .val{font-family:var(--ff-m)}
+.cart-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:16px;margin-bottom:20px}
+.cart-total .label{font-weight:700}
+.cart-total .val{font-family:var(--ff-d);font-size:28px;color:var(--gold)}
+.checkout-btn{width:100%;background:var(--gold);color:#000;font-weight:700;font-size:14px;padding:16px;border-radius:10px;letter-spacing:.5px;text-transform:uppercase;transition:all .2s;margin-bottom:10px}
+.checkout-btn:hover{background:#D4B45A}
+.whatsapp-btn{width:100%;background:#25D366;color:#fff;font-weight:700;font-size:13px;padding:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s}
+.whatsapp-btn:hover{background:#1EBE57}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--green);border-radius:10px;padding:14px 24px;font-size:14px;font-weight:600;z-index:3000;transition:transform .3s cubic-bezier(.4,0,.2,1);pointer-events:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .t-icon{color:var(--green)}
+@media(max-width:768px){.nav-links{display:none}.steps-grid{grid-template-columns:1fr 1fr;gap:24px}.steps-grid::before{display:none}.payment-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.trust-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1fr 1fr}.hero h1{font-size:64px}.shipping-est{flex-direction:column}}
+@media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <div class="logo">PART<span>VAULT</span></div>
+    <div class="nav-links">
+      <a href="#parts">Parts</a><a href="#how">How It Works</a>
+      <a href="#payment">Payment</a><a href="#order">Order</a>
+    </div>
+    <div class="nav-right">
+      <div class="currency-toggle">
+        <button class="active" id="usd-btn" onclick="setCurrency('USD')">USD</button>
+        <button id="ghs-btn" onclick="setCurrency('GHS')">GHS</button>
+      </div>
+      <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cart-count">0</span></button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span></span> NASHVILLE SOURCED · GLOBALLY DELIVERED</div>
+  <h1>ANY PART.<br><em>ANY CAR.</em><br>ANYWHERE.</h1>
+  <p>We source genuine auto parts from Nashville, Tennessee — from everyday Chevys to exotic Ferraris — and ship them straight to you in Ghana.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('search-section').scrollIntoView({behavior:'smooth'})">Search Parts Now</button>
+    <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-item"><span class="dot">●</span>BMW · ALL SERIES</div>
+    <div class="ticker-item"><span class="dot">●</span>FERRARI · GENUINE OEM</div>
+    <div class="ticker-item"><span class="dot">●</span>LAMBORGHINI · PERFORMANCE</div>
+    <div class="ticker-item"><span class="dot">●</span>BENTLEY · ULTRA LUXURY</div>
+    <div class="ticker-item"><span class="dot">●</span>CHEVROLET · FORD · DODGE</div>
+    <div class="ticker-item"><span class="dot">●</span>TOYOTA · HONDA · NISSAN</div>
+    <div class="ticker-item"><span class="dot">●</span>PORSCHE · MERCEDES · AUDI</div>
+    <div class="ticker-item"><span class="dot">●</span>SHIPS TO GHANA 🇬🇭</div>
+    <div class="ticker-item"><span class="dot">●</span>7–21 DAY DELIVERY</div>
+    <div class="ticker-item"><span class="dot">●</span>BMW · ALL SERIES</div>
+    <div class="ticker-item"><span class="dot">●</span>FERRARI · GENUINE OEM</div>
+    <div class="ticker-item"><span class="dot">●</span>LAMBORGHINI · PERFORMANCE</div>
+    <div class="ticker-item"><span class="dot">●</span>BENTLEY · ULTRA LUXURY</div>
+    <div class="ticker-item"><span class="dot">●</span>CHEVROLET · FORD · DODGE</div>
+    <div class="ticker-item"><span class="dot">●</span>TOYOTA · HONDA · NISSAN</div>
+    <div class="ticker-item"><span class="dot">●</span>PORSCHE · MERCEDES · AUDI</div>
+    <div class="ticker-item"><span class="dot">●</span>SHIPS TO GHANA 🇬🇭</div>
+    <div class="ticker-item"><span class="dot">●</span>7–21 DAY DELIVERY</div>
+  </div>
+</div>
+
+<div id="search-section" style="padding:60px 24px 0;max-width:1280px;margin:0 auto">
+  <div class="search-label">Search Any Part</div>
+  <div class="search-box">
+    <select class="search-select" id="make-select">
+      <option value="">All Makes</option>
+      <optgroup label="Exotic"><option>Ferrari</option><option>Lamborghini</option><option>Bentley</option><option>Rolls-Royce</option><option>Maserati</option><option>Aston Martin</option><option>McLaren</option></optgroup>
+      <optgroup label="Luxury"><option>BMW</option><option>Mercedes-Benz</option><option>Audi</option><option>Porsche</option><option>Lexus</option><option>Land Rover</option><option>Jaguar</option></optgroup>
+      <optgroup label="Standard"><option>Chevrolet</option><option>Ford</option><option>Toyota</option><option>Honda</option><option>Nissan</option><option>Dodge</option><option>Jeep</option><option>GMC</option><option>Hyundai</option><option>Kia</option><option>Mazda</option><option>Subaru</option></optgroup>
+    </select>
+    <input class="search-input" id="search-input" type="text" placeholder="e.g. Brake pads, alternator, fuel pump, radiator..." oninput="filterParts()"/>
+    <button class="search-btn" onclick="filterParts()">Search</button>
+  </div>
+  <div class="search-filters">
+    <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-pill" onclick="setFilter('Engine',this)">Engine</button>
+    <button class="filter-pill" onclick="setFilter('Brakes',this)">Brakes</button>
+    <button class="filter-pill" onclick="setFilter('Suspension',this)">Suspension</button>
+    <button class="filter-pill" onclick="setFilter('Electrical',this)">Electrical</button>
+    <button class="filter-pill" onclick="setFilter('Transmission',this)">Transmission</button>
+    <button class="filter-pill" onclick="setFilter('Cooling',this)">Cooling</button>
+    <button class="filter-pill" onclick="setFilter('Body & Exterior',this)">Body</button>
+    <button class="filter-pill" onclick="setFilter('Fuel System',this)">Fuel</button>
+  </div>
+</div>
+
+<div class="makes-section">
+  <div class="container"><div class="makes-scroll" id="makes-scroll"></div></div>
+</div>
+
+<section class="parts-section" id="parts">
+  <div class="container">
+    <div class="section-label">Browse Catalog</div>
+    <h2 class="section-title">SHOP BY TIER</h2>
+    <div class="tier-tabs">
+      <button class="tier-tab active" onclick="setTier('all',this)">All Parts</button>
+      <button class="tier-tab" onclick="setTier('standard',this)">Standard</button>
+      <button class="tier-tab" onclick="setTier('luxury',this)">Luxury</button>
+      <button class="tier-tab" onclick="setTier('exotic',this)">Exotic</button>
+    </div>
+    <div class="parts-grid" id="parts-grid"></div>
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn-outline" id="load-more" onclick="loadMore()" style="display:none">Load More Parts</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how" style="background:var(--surface);border-top:1px solid var(--border)">
+  <div class="container">
+    <div class="section-label">The Process</div>
+    <h2 class="section-title">HOW IT WORKS</h2>
+    <p class="section-sub">Simple. Transparent. Reliable. Your parts sourced and shipped in 5 steps.</p>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">01</div><div class="step-title">Search & Select</div><div class="step-desc">Find the exact part for your car. Filter by make, model, year, and category.</div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-title">Place Order</div><div class="step-desc">Submit your order with payment. Funds held securely until part is confirmed.</div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-title">We Source It</div><div class="step-desc">Our Nashville team locates the exact part within 24–48 hours across our supplier network.</div></div>
+      <div class="step"><div class="step-num">04</div><div class="step-title">We Ship It</div><div class="step-desc">Part is purchased, packaged, and shipped internationally to Ghana. Tracking provided.</div></div>
+      <div class="step"><div class="step-num">05</div><div class="step-title">Delivered 🇬🇭</div><div class="step-desc">Arrives in 7–21 days. We follow up via WhatsApp until you confirm receipt.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="payment-section" id="payment">
+  <div class="container">
+    <div class="payment-grid">
+      <div>
+        <div class="section-label">Payment Options</div>
+        <h2 class="section-title">PAY YOUR WAY</h2>
+        <p style="color:var(--muted);font-size:15px;margin-top:12px;line-height:1.7">We support payment methods that actually work in Ghana. All prices in USD or GHS.</p>
+        <div class="payment-options">
+          <div class="payment-option selected" onclick="selectPayment(this)">
+            <div class="payment-icon" style="background:rgba(0,192,125,.1)">💳</div>
+            <div class="payment-info"><strong>Paystack</strong><span>Ghana cards, mobile money (MTN, Vodafone, AirtelTigo) · GHS supported</span></div>
+          </div>
+          <div class="payment-option" onclick="selectPayment(this)">
+            <div class="payment-icon" style="background:rgba(0,112,243,.1)">🅿</div>
+            <div class="payment-info"><strong>PayPal</strong><span>International payments · USD · Buyer protection included</span></div>
+          </div>
+          <div class="payment-option" onclick="selectPayment(this)">
+            <div class="payment-icon" style="background:rgba(247,147,26,.1)">₿</div>
+            <div class="payment-info"><strong>USDT / Crypto</strong><span>TRC-20 or ERC-20 · Zero fees · Instant confirmation</span></div>
+          </div>
+          <div class="payment-option" onclick="selectPayment(this)">
+            <div class="payment-icon" style="background:rgba(255,200,0,.1)">📱</div>
+            <div class="payment-info"><strong>MTN Mobile Money</strong><span>Direct from your phone · GHS · Instant</span></div>
+          </div>
+        </div>
+        <div class="payment-note"><strong>🔒 Secure Escrow:</strong> Payment held until we confirm the part is in hand and ready to ship. No part = full refund. No exceptions.</div>
+      </div>
+      <div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px">
+          <div style="font-family:var(--ff-d);font-size:28px;letter-spacing:1px;margin-bottom:24px">PRICING BREAKDOWN</div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Part Cost (sourced)</span><span style="font-family:var(--ff-m)">Market Price</span></div>
+            <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Service & Sourcing Fee</span><span style="font-family:var(--ff-m);color:var(--gold)">+25%</span></div>
+            <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">International Shipping</span><span style="font-family:var(--ff-m)">$45 – $180</span></div>
+            <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Delivery to Ghana</span><span style="font-family:var(--ff-m)">7 – 21 days</span></div>
+            <div style="display:flex;justify-content:space-between;padding:16px 0"><span style="font-weight:700">Tracking</span><span style="font-family:var(--ff-m);color:var(--green)">✓ Included</span></div>
+          </div>
+          <div style="margin-top:16px;background:var(--gold-glow);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:16px;font-size:13px;color:var(--muted);line-height:1.6">
+            💡 <strong style="color:var(--text)">No part found = no charge.</strong> We verify availability before processing payment. WhatsApp confirmation within 24 hours.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="order-section" id="order">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-label">Ready to Order?</div>
+      <h2 class="section-title">PLACE YOUR ORDER</h2>
+      <p style="color:var(--muted);font-size:15px;margin-top:8px">Fill out below. We confirm availability within 24 hours via WhatsApp.</p>
+    </div>
+    <div class="order-form">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" type="text" placeholder="Your full name" id="o-name"></div>
+        <div class="form-group"><label class="form-label">WhatsApp Number</label><input class="form-input" type="tel" placeholder="+233 XX XXX XXXX" id="o-phone"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Car Make</label>
+          <select class="form-select" id="o-make">
+            <option value="">Select Make</option>
+            <option>Ferrari</option><option>Lamborghini</option><option>Bentley</option><option>BMW</option>
+            <option>Mercedes-Benz</option><option>Porsche</option><option>Audi</option><option>Lexus</option>
+            <option>Toyota</option><option>Honda</option><option>Chevrolet</option><option>Ford</option>
+            <option>Nissan</option><option>Dodge</option><option>Jeep</option><option>Hyundai</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Year</label><input class="form-input" type="text" placeholder="e.g. 2019" id="o-year" maxlength="4"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Car Model</label><input class="form-input" type="text" placeholder="e.g. 458 Italia, 5 Series, Camry..." id="o-model"></div>
+      <div class="form-group"><label class="form-label">Part Needed</label><input class="form-input" type="text" placeholder="e.g. Front brake pads, alternator, radiator..." id="o-part"></div>
+      <div class="form-group"><label class="form-label">Delivery Address (Ghana)</label><input class="form-input" type="text" placeholder="Full address in Ghana" id="o-address"></div>
+      <div class="form-group"><label class="form-label">Notes (optional)</label><input class="form-input" type="text" placeholder="OEM or aftermarket? Brand preference?" id="o-notes"></div>
+      <div class="form-group"><label class="form-label">Payment Method</label>
+        <select class="form-select" id="o-payment">
+          <option>Paystack (Card / Mobile Money)</option>
+          <option>PayPal</option><option>USDT / Crypto</option><option>MTN MoMo</option>
+        </select>
+      </div>
+      <div class="shipping-est">
+        <div><div class="label">Est. Delivery</div><div class="val">7–21 business days</div></div>
+        <div><div class="label">Shipping to Ghana</div><div class="val">$45 – $180</div></div>
+        <div><div class="label">Availability Check</div><div class="val" style="color:var(--green)">24–48 hours</div></div>
+      </div>
+      <div class="order-total">
+        <div class="total-label">Quoted after availability check</div>
+        <div class="total-val">FREE QUOTE</div>
+      </div>
+      <button class="btn-order" onclick="submitOrder()">Get Free Quote & Confirm</button>
+      <button class="btn-whatsapp" onclick="openWhatsApp()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Order via WhatsApp Instead
+      </button>
+      <div class="secure-note"><span>🔒</span> No charge until availability is confirmed.</div>
+    </div>
+  </div>
+</section>
+
+<section class="trust-bar">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-item"><div class="trust-icon">🏪</div><div class="trust-val">50+</div><div class="trust-desc">SUPPLIER NETWORK</div></div>
+      <div class="trust-item"><div class="trust-icon">🚗</div><div class="trust-val">200+</div><div class="trust-desc">MAKES & MODELS</div></div>
+      <div class="trust-item"><div class="trust-icon">📦</div><div class="trust-val">7–21</div><div class="trust-desc">DAY DELIVERY TO GHANA</div></div>
+      <div class="trust-item"><div class="trust-icon">✅</div><div class="trust-val">100%</div><div class="trust-desc">REFUND IF NOT FOUND</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:16px">PART<span style="color:var(--gold)">VAULT</span></div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;max-width:280px">Nashville-sourced auto parts shipped globally. From Chevys to Ferraris — we find it, you get it.</p>
+        <p style="margin-top:12px;font-family:var(--ff-m);font-size:11px;color:var(--gold)">📍 Nashville, TN · Ships to 🇬🇭 Ghana</p>
+      </div>
+      <div class="footer-col"><h4>Categories</h4><a href="#">Engine</a><a href="#">Brakes</a><a href="#">Suspension</a><a href="#">Electrical</a><a href="#">Cooling</a><a href="#">Body</a></div>
+      <div class="footer-col"><h4>Brands</h4><a href="#">Ferrari</a><a href="#">Lamborghini</a><a href="#">BMW</a><a href="#">Chevrolet</a><a href="#">Toyota</a><a href="#">All Makes</a></div>
+      <div class="footer-col"><h4>Support</h4><a href="#">How It Works</a><a href="#">Payment FAQ</a><a href="#">Shipping Info</a><a href="#" onclick="openWhatsApp()">WhatsApp Us</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 PartVault. Nashville, TN. All rights reserved.</p>
+      <p style="font-family:var(--ff-m);font-size:11px;color:var(--gold)">NASHVILLE → ACCRA 🇬🇭</p>
+    </div>
+  </div>
+</footer>
+
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header"><h3>YOUR CART</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cart-items"><div class="cart-empty"><div class="icon">🛒</div><p>Your cart is empty.<br>Search for parts above.</p></div></div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-subtotal"><span>Parts Total</span><span class="val" id="cart-subtotal">$0</span></div>
+    <div class="cart-shipping"><span>Est. Shipping to Ghana</span><span class="val">$45 – $180</span></div>
+    <div class="cart-total"><span class="label">Estimated Total</span><span class="val" id="cart-total-val">$0</span></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+    <button class="whatsapp-btn" onclick="openWhatsApp()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Order via WhatsApp
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="t-icon">✓</span><span id="toast-msg"></span></div>
+
+<script>
+const WHATSAPP_NUMBER="16155551234";
+const GHS_RATE=15.8;
+let currency='USD',cart=[],activeFilter='all',activeTier='all',activeMake='',displayCount=12;
+
+const PARTS=[
+  {id:1,name:"Air Filter",cat:"Engine",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford","Nissan"],price:28,desc:"OEM replacement. Improves airflow and fuel economy."},
+  {id:2,name:"Oil Filter",cat:"Engine",tier:"standard",makes:["All Makes"],price:18,desc:"Keeps engine oil clean. Replace every oil change."},
+  {id:3,name:"Spark Plugs (set of 4)",cat:"Engine",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet"],price:45,desc:"NGK or Bosch. Restores smooth idle and acceleration."},
+  {id:4,name:"Ignition Coil",cat:"Engine",tier:"standard",makes:["Toyota","Honda","Nissan","Hyundai"],price:65,desc:"Direct replacement. Fixes misfires and rough running."},
+  {id:5,name:"Fuel Injector",cat:"Engine",tier:"luxury",makes:["BMW","Mercedes-Benz","Audi","Lexus"],price:180,desc:"OEM spec. Precision fuel delivery for European engines."},
+  {id:6,name:"Turbocharger",cat:"Engine",tier:"luxury",makes:["BMW","Audi","Mercedes-Benz","Volvo"],price:1100,desc:"Rebuilt or OEM. Restores full power output."},
+  {id:7,name:"Engine Mount",cat:"Engine",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford"],price:75,desc:"Eliminates vibration and drivetrain clunk."},
+  {id:8,name:"Timing Belt Kit",cat:"Engine",tier:"standard",makes:["Toyota","Honda","Subaru"],price:120,desc:"Includes belt, tensioner, and idler pulley."},
+  {id:9,name:"Ferrari Coil Pack",cat:"Engine",tier:"exotic",makes:["Ferrari"],price:2200,desc:"Genuine OEM. Compatible with F430, 458, 488."},
+  {id:10,name:"Lamborghini Fuel Rail",cat:"Engine",tier:"exotic",makes:["Lamborghini"],price:3400,desc:"OEM Lamborghini. Gallardo / Huracán fitment."},
+  {id:11,name:"Brake Pads (front)",cat:"Brakes",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford","Nissan"],price:55,desc:"Ceramic compound. Quiet, low-dust performance."},
+  {id:12,name:"Brake Rotors (pair)",cat:"Brakes",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford"],price:90,desc:"Drilled and slotted. Better heat dissipation."},
+  {id:13,name:"Brake Caliper",cat:"Brakes",tier:"standard",makes:["Toyota","Honda","Ford"],price:130,desc:"Remanufactured. Includes hardware kit."},
+  {id:14,name:"BMW Performance Brake Kit",cat:"Brakes",tier:"luxury",makes:["BMW"],price:420,desc:"Brembo pads and OEM rotors. 3, 5, and 7 Series."},
+  {id:15,name:"Bentley Brake Caliper",cat:"Brakes",tier:"exotic",makes:["Bentley"],price:1850,desc:"OEM Bentley. Continental GT / Flying Spur."},
+  {id:16,name:"ABS Sensor",cat:"Brakes",tier:"standard",makes:["All Makes"],price:48,desc:"Front or rear. Fixes ABS warning light immediately."},
+  {id:17,name:"Struts (pair)",cat:"Suspension",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet"],price:180,desc:"KYB or Monroe. Restores factory ride quality."},
+  {id:18,name:"Control Arm",cat:"Suspension",tier:"standard",makes:["Toyota","Honda","Nissan","Hyundai"],price:110,desc:"With ball joint included. Fixes wandering and clunk."},
+  {id:19,name:"BMW Air Suspension Strut",cat:"Suspension",tier:"luxury",makes:["BMW"],price:680,desc:"Genuine BMW. Fits 5 and 7 Series air suspension."},
+  {id:20,name:"Porsche PASM Strut",cat:"Suspension",tier:"luxury",makes:["Porsche"],price:890,desc:"OEM Porsche Active Suspension Management unit."},
+  {id:21,name:"Wheel Bearing Hub",cat:"Suspension",tier:"standard",makes:["All Makes"],price:85,desc:"Front or rear assembly. Eliminates grinding noise."},
+  {id:22,name:"Alternator",cat:"Electrical",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet","Nissan"],price:145,desc:"Remanufactured. Tested to OEM output specs."},
+  {id:23,name:"Starter Motor",cat:"Electrical",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet"],price:120,desc:"Reman starter. Fixes no-crank condition."},
+  {id:24,name:"BMW ECU / PCM",cat:"Electrical",tier:"luxury",makes:["BMW"],price:580,desc:"Remanufactured. Plug-and-play with VIN programming."},
+  {id:25,name:"Mercedes Headlight Assembly",cat:"Electrical",tier:"luxury",makes:["Mercedes-Benz"],price:480,desc:"OEM spec LED assembly. Plug and play fitment."},
+  {id:26,name:"Ferrari Body Control Module",cat:"Electrical",tier:"exotic",makes:["Ferrari"],price:4200,desc:"Genuine Ferrari BCM. Dealer programming required."},
+  {id:27,name:"Radiator",cat:"Cooling",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford","Nissan"],price:165,desc:"Aluminum core. Direct OEM replacement fit."},
+  {id:28,name:"Water Pump",cat:"Cooling",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet"],price:88,desc:"With gasket. Critical for preventing overheating."},
+  {id:29,name:"BMW N54 Water Pump",cat:"Cooling",tier:"luxury",makes:["BMW"],price:290,desc:"Electric water pump. 135i / 335i / 535i / Z4."},
+  {id:30,name:"Lamborghini Intercooler",cat:"Cooling",tier:"exotic",makes:["Lamborghini"],price:2800,desc:"Upgraded aluminum intercooler. Huracán fitment."},
+  {id:31,name:"Fuel Pump",cat:"Fuel System",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet","Nissan"],price:95,desc:"OEM replacement. In-tank electric fuel pump."},
+  {id:32,name:"O2 Sensor",cat:"Fuel System",tier:"standard",makes:["All Makes"],price:55,desc:"Upstream or downstream. Fixes CEL and fuel economy."},
+  {id:33,name:"Catalytic Converter",cat:"Fuel System",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet"],price:380,desc:"OEM spec. Emissions compliant replacement."},
+  {id:34,name:"Mass Air Flow Sensor",cat:"Fuel System",tier:"standard",makes:["All Makes"],price:72,desc:"OEM replacement. Restores throttle response."},
+  {id:35,name:"CV Axle",cat:"Transmission",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet","Nissan"],price:110,desc:"Complete assembly. Eliminates clicking on turns."},
+  {id:36,name:"Clutch Kit",cat:"Transmission",tier:"standard",makes:["Toyota","Honda","Subaru","Mitsubishi"],price:280,desc:"Full kit: disc, pressure plate, throw-out bearing."},
+  {id:37,name:"Front Bumper Cover",cat:"Body & Exterior",tier:"standard",makes:["Toyota","Honda","Chevrolet","Ford"],price:220,desc:"OEM spec. Primed and ready to paint."},
+  {id:38,name:"Side Mirror Assembly",cat:"Body & Exterior",tier:"standard",makes:["All Makes"],price:95,desc:"Power folding with turn signal. OEM replacement."},
+  {id:39,name:"Bentley Hood Assembly",cat:"Body & Exterior",tier:"exotic",makes:["Bentley"],price:3200,desc:"OEM Bentley. Continental GT aluminum hood."},
+  {id:40,name:"AC Compressor",cat:"Interior",tier:"standard",makes:["Toyota","Honda","Ford","Chevrolet","Nissan"],price:195,desc:"Remanufactured. With clutch. Restores cold air."},
+];
+
+const MAKES_LIST=[
+  {n:"Ferrari",t:"exotic"},{n:"Lamborghini",t:"exotic"},{n:"Bentley",t:"exotic"},
+  {n:"Rolls-Royce",t:"exotic"},{n:"Maserati",t:"exotic"},{n:"Aston Martin",t:"exotic"},
+  {n:"BMW",t:"luxury"},{n:"Mercedes-Benz",t:"luxury"},{n:"Porsche",t:"luxury"},
+  {n:"Audi",t:"luxury"},{n:"Lexus",t:"luxury"},{n:"Land Rover",t:"luxury"},
+  {n:"Chevrolet",t:"standard"},{n:"Ford",t:"standard"},{n:"Toyota",t:"standard"},
+  {n:"Honda",t:"standard"},{n:"Nissan",t:"standard"},{n:"Dodge",t:"standard"},
+  {n:"Jeep",t:"standard"},{n:"Hyundai",t:"standard"},{n:"Mazda",t:"standard"},
+];
+
+window.onload=()=>{
+  document.getElementById('makes-scroll').innerHTML=
+    MAKES_LIST.map(m=>`<button class="make-pill${m.t==='exotic'?' exotic':''}" onclick="filterByMake('${m.n}',this)">${m.n}</button>`).join('');
+  renderParts();
+};
+
+function fmt(usd){return currency==='GHS'?`GH\u20B5 ${(usd*GHS_RATE).toFixed(0)}`:`$${usd.toFixed(0)}`;}
+function setCurrency(c){currency=c;document.getElementById('usd-btn').classList.toggle('active',c==='USD');document.getElementById('ghs-btn').classList.toggle('active',c==='GHS');renderParts();updateCartUI();}
+function filterByMake(m,btn){activeMake=activeMake===m?'':m;document.querySelectorAll('.make-pill').forEach(b=>b.classList.remove('active'));if(activeMake)btn.classList.add('active');renderParts();}
+function setFilter(c,btn){activeFilter=c;displayCount=12;document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderParts();}
+function setTier(t,btn){activeTier=t;displayCount=12;document.querySelectorAll('.tier-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderParts();}
+function filterParts(){displayCount=12;renderParts();}
+function loadMore(){displayCount+=12;renderParts();}
+
+function getFiltered(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const mk=document.getElementById('make-select')?.value||'';
+  return PARTS.filter(p=>{
+    const mc=activeFilter==='all'||p.cat===activeFilter;
+    const mt=activeTier==='all'||p.tier===activeTier;
+    const mam=!activeMake||p.makes.includes(activeMake)||p.makes.includes('All Makes');
+    const ms=!mk||p.makes.includes(mk)||p.makes.includes('All Makes');
+    const mq=!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.makes.some(x=>x.toLowerCase().includes(q));
+    return mc&&mt&&mam&&ms&&mq;
+  });
+}
+
+function renderParts(){
+  const parts=getFiltered();
+  const shown=parts.slice(0,displayCount);
+  const grid=document.getElementById('parts-grid');
+  const lb=document.getElementById('load-more');
+  const tl={standard:'tier-standard',luxury:'tier-luxury',exotic:'tier-exotic'};
+  const tn={standard:'Standard',luxury:'Luxury',exotic:'Exotic'};
+  if(!shown.length){grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted)"><div style="font-size:40px;margin-bottom:16px">🔍</div><p>No parts found. Try a different search.</p></div>`;lb.style.display='none';return;}
+  grid.innerHTML=shown.map(p=>`<div class="part-card" onclick="addToCart(${p.id},event)"><div class="part-card-inner"><div class="part-category">${p.cat}</div><div class="part-name">${p.name}</div><div class="part-compat">Fits: ${p.makes.slice(0,3).join(' · ')}${p.makes.length>3?' + more':''}</div><div style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5">${p.desc}</div><div class="part-footer"><div class="part-price">${fmt(p.price)} <sub>base</sub></div><div class="part-tier ${tl[p.tier]}">${tn[p.tier]}</div></div><button class="add-btn">+ Add to Cart</button></div></div>`).join('');
+  lb.style.display=parts.length>displayCount?'inline-flex':'none';
+}
+
+function addToCart(id,e){
+  if(e)e.stopPropagation();
+  const p=PARTS.find(x=>x.id===id);if(!p)return;
+  const ex=cart.find(c=>c.id===id);
+  if(ex)ex.qty++;else cart.push({...p,qty:1});
+  updateCartUI();showToast(`${p.name} added to cart`);
+}
+
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);updateCartUI();}
+
+function updateCartUI(){
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cart-count').textContent=cart.reduce((s,c)=>s+c.qty,0);
+  const ie=document.getElementById('cart-items');
+  const fe=document.getElementById('cart-footer');
+  if(!cart.length){ie.innerHTML=`<div class="cart-empty"><div class="icon">🛒</div><p>Your cart is empty.</p></div>`;fe.style.display='none';return;}
+  ie.innerHTML=cart.map(c=>`<div class="cart-item"><div class="cart-item-info"><div class="cart-item-name">${c.name}</div><div class="cart-item-sub">${c.cat} · Qty: ${c.qty}</div></div><div style="display:flex;align-items:center;gap:12px"><div class="cart-item-price">${fmt(c.price*c.qty)}</div><button class="cart-remove" onclick="removeFromCart(${c.id})">✕</button></div></div>`).join('');
+  document.getElementById('cart-subtotal').textContent=fmt(total);
+  document.getElementById('cart-total-val').textContent=fmt(total+80);
+  fe.style.display='block';
+}
+
+function openCart(){document.getElementById('cart-drawer').classList.add('open');document.getElementById('cart-overlay').classList.add('open');}
+function closeCart(){document.getElementById('cart-drawer').classList.remove('open');document.getElementById('cart-overlay').classList.remove('open');}
+
+function checkout(){
+  closeCart();
+  document.getElementById('order').scrollIntoView({behavior:'smooth'});
+  if(cart.length)document.getElementById('o-part').value=cart.map(c=>`${c.qty}x ${c.name}`).join(', ');
+}
+
+function submitOrder(){
+  const n=document.getElementById('o-name').value.trim();
+  const ph=document.getElementById('o-phone').value.trim();
+  const mk=document.getElementById('o-make').value;
+  const pt=document.getElementById('o-part').value.trim();
+  if(!n||!ph||!mk||!pt){showToast('Please fill in all required fields');return;}
+  openWhatsApp();
+}
+
+function openWhatsApp(){
+  const n=document.getElementById('o-name').value||'';
+  const ph=document.getElementById('o-phone').value||'';
+  const mk=document.getElementById('o-make').value||'';
+  const mo=document.getElementById('o-model').value||'';
+  const yr=document.getElementById('o-year').value||'';
+  const pt=document.getElementById('o-part').value||cart.map(c=>c.name).join(', ')||'';
+  const ad=document.getElementById('o-address').value||'';
+  const py=document.getElementById('o-payment').value||'';
+  const msg=encodeURIComponent(`*PartVault Order*\n\n👤 ${n}\n📱 ${ph}\n🚗 ${yr} ${mk} ${mo}\n🔧 ${pt}\n📦 ${ad}\n💳 ${py}\n\nPlease confirm availability and quote.`);
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`,'_blank');
+}
+
+function selectPayment(el){document.querySelectorAll('.payment-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
